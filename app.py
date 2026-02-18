@@ -100,12 +100,12 @@ HTML_TEMPLATE = """
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>團隊工作區 (Drive)</title>
     <style>
-        /* 2. Modified Font Settings (Times New Roman + BiauKai) */
         :root { --bg:#fff; --text:#000; --card:#fafafa; --border:#000; }
         [data-theme="dark"] { --bg:#121212; --text:#fff; --card:#1e1e1e; --border:#fff; }
         
+        /* FONT FIX: Times New Roman for numbers/English, BiauKai/DFKai-SB for Chinese */
         body { 
-            font-family: "Times New Roman", "BiauKai", "DFKai-SB", serif; 
+            font-family: "Times New Roman", "BiauKai", "DFKai-SB", serif;
             background:var(--bg); 
             color:var(--text); 
             margin:0; 
@@ -116,14 +116,23 @@ HTML_TEMPLATE = """
         .container { max-width:800px; margin:2rem auto; padding:0 1rem; }
         .task-card { background:var(--card); border:2px solid var(--border); margin-bottom:2rem; padding:1.5rem; border-radius:8px; }
         input, textarea { width:100%; padding:10px; margin-bottom:10px; background:var(--bg); color:var(--text); border:1px solid var(--border); }
-        button { background:var(--bg); color:var(--text); border:1px solid var(--border); padding:0.5rem 1rem; cursor:pointer; font-family: inherit; }
+        
+        button { 
+            background:var(--bg); 
+            color:var(--text); 
+            border:1px solid var(--border); 
+            padding:0.5rem 1rem; 
+            cursor:pointer; 
+            font-family: inherit; /* Inherit font fix */
+        }
+        
         .edit-only { display:none; }
         body.edit-mode .edit-only { display:block; }
         body.edit-mode .view-only { display:none; }
 
-        /* 1. Fix for newlines not showing */
+        /* NEWLINE FIX: Preserves line breaks in the description */
         .task-description {
-            white-space: pre-wrap; /* This preserves line breaks and spaces */
+            white-space: pre-wrap; 
             font-family: inherit;
         }
     </style>
@@ -150,6 +159,7 @@ HTML_TEMPLATE = """
 
         {% for task in tasks %}
         <div class="task-card">
+            
             <div class="view-only">
                 <h3>{{ task.title }} <small>{{ task.last_updated }}</small></h3>
                 
