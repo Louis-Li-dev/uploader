@@ -100,17 +100,32 @@ HTML_TEMPLATE = """
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>團隊工作區 (Drive)</title>
     <style>
+        /* 2. Modified Font Settings (Times New Roman + BiauKai) */
         :root { --bg:#fff; --text:#000; --card:#fafafa; --border:#000; }
         [data-theme="dark"] { --bg:#121212; --text:#fff; --card:#1e1e1e; --border:#fff; }
-        body { font-family:sans-serif; background:var(--bg); color:var(--text); margin:0; padding-bottom:80px; }
+        
+        body { 
+            font-family: "Times New Roman", "BiauKai", "DFKai-SB", serif; 
+            background:var(--bg); 
+            color:var(--text); 
+            margin:0; 
+            padding-bottom:80px; 
+        }
+
         nav { padding:1rem; border-bottom:2px solid var(--border); display:flex; justify-content:space-between; }
         .container { max-width:800px; margin:2rem auto; padding:0 1rem; }
         .task-card { background:var(--card); border:2px solid var(--border); margin-bottom:2rem; padding:1.5rem; border-radius:8px; }
         input, textarea { width:100%; padding:10px; margin-bottom:10px; background:var(--bg); color:var(--text); border:1px solid var(--border); }
-        button { background:var(--bg); color:var(--text); border:1px solid var(--border); padding:0.5rem 1rem; cursor:pointer; }
+        button { background:var(--bg); color:var(--text); border:1px solid var(--border); padding:0.5rem 1rem; cursor:pointer; font-family: inherit; }
         .edit-only { display:none; }
         body.edit-mode .edit-only { display:block; }
         body.edit-mode .view-only { display:none; }
+
+        /* 1. Fix for newlines not showing */
+        .task-description {
+            white-space: pre-wrap; /* This preserves line breaks and spaces */
+            font-family: inherit;
+        }
     </style>
 </head>
 <body>
@@ -127,7 +142,7 @@ HTML_TEMPLATE = """
             <h3>➕ 新增任務</h3>
             <form action="/create" method="POST" enctype="multipart/form-data">
                 <input type="text" name="title" placeholder="標題" required>
-                <textarea name="description" placeholder="描述" required></textarea>
+                <textarea name="description" placeholder="描述" required rows="5"></textarea>
                 <input type="file" name="pdf" accept="application/pdf" required>
                 <button type="submit">建立</button>
             </form>
@@ -137,9 +152,12 @@ HTML_TEMPLATE = """
         <div class="task-card">
             <div class="view-only">
                 <h3>{{ task.title }} <small>{{ task.last_updated }}</small></h3>
-                <p>{{ task.description }}</p>
+                
+                <div class="task-description">{{ task.description }}</div>
+                
+                <br>
                 {% if task.current_version_url %}
-                <a href="{{ task.current_version_url }}" target="_blank"><button>📄 查看 PDF</button></a>
+                <a href="{{ task.current_version_url }}" target="_blank"><button>📄 查看檔案</button></a>
                 {% endif %}
                 
                 <div style="margin-top:10px; border-top:1px solid var(--border); padding-top:10px;">
@@ -156,7 +174,7 @@ HTML_TEMPLATE = """
             <div class="edit-only">
                 <form action="/update/{{ task.id }}" method="POST" enctype="multipart/form-data">
                     <input type="text" name="title" value="{{ task.title }}">
-                    <textarea name="description">{{ task.description }}</textarea>
+                    <textarea name="description" rows="5">{{ task.description }}</textarea>
                     <input type="file" name="pdf">
                     <button type="submit">💾 儲存變更</button>
                 </form>
@@ -173,7 +191,6 @@ HTML_TEMPLATE = """
 </body>
 </html>
 """
-
 @app.route('/')
 def index():
     if not drive_service: return "❌ Vercel 設定錯誤: 請檢查環境變數 GOOGLE_TOKEN_JSON"
